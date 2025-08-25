@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: white;
+        }
+        h1 {
+            text-align: center;
+            color: black;
+        }
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input[type="text"] {
+            width: 200px;
+            padding: 8px;
+            border: 1px solid white;
+            border-radius: 4px;
+        }
+        select {
+            padding: 8px;
+            border: 1px solid white;
+            border-radius: 4px;
+            margin: 0 10px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: blue;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: blue;
+        }
+        .todo-item {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .todo-header {
+            padding: 8px;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .status-news {
+            background-color: orange; 
+        }
+        .status-progress {
+            background-color: yellowgreen;
+        }
+        .status-done {
+            background-color: pink;
+        }
+        .todo-content {
+            margin-bottom: 10px;
+            color: black;
+        }
+        .update-buttons button {
+            margin-right: 5px;
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        .btn-news {
+            background-color: orange;
+        }
+        .btn-progress {
+            background-color: yellowgreen;
+        }
+        .btn-done {
+            background-color: pink;
+        }
+        .empty-message {
+            text-align: center;
+            color: black;
+            font-style: italic;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Todo List</h1> 
+    <div class="form-container">
+        <input type="text" id="todoInput" placeholder="Nhập công việc...">
+        
+        <select id="statusSelect">
+            <option value="news">Mới</option>
+            <option value="progress">Đang thực hiện</option>
+            <option value="done">Hoàn thành</option>
+        </select>  
+        <button onclick="addTodo()">Thêm</button>
+    </div> 
+    <div id="todoList"></div> 
+    <div id="emptyMessage" class="empty-message">Chưa có công việc nào. Hãy thêm công việc đầu tiên!
+    </div>
+    <script>
+        let todos = [];
+        let todoCounter = 1;
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const select = document.getElementById('statusSelect');            
+            const text = input.value.trim();
+            const status = select.value;          
+            if (text === '') {
+                alert('Vui lòng nhập nội dung công việc!');
+                return;
+            }
+            const newTodo = {
+                id: todoCounter++,
+                text: text,
+                status: status
+            };
+            todos.push(newTodo);
+            input.value = '';
+            select.value = 'news';
+            displayTodos();
+        }
+        function displayTodos() {
+            const todoList = document.getElementById('todoList');
+            const emptyMessage = document.getElementById('emptyMessage');
+
+            todoList.innerHTML = '';
+            
+            if (todos.length === 0) {
+                emptyMessage.style.display = 'block';
+                return;
+            } else {
+                emptyMessage.style.display = 'none';
+            }
+            for (let i = 0; i < todos.length; i++) {
+                const todo = todos[i];
+                
+                const todoDiv = document.createElement('div');
+                todoDiv.className = 'todo-item';
+
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'todo-header status-' + todo.status;
+                headerDiv.textContent = getStatusText(todo.status);
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'todo-content';
+                contentDiv.textContent = todo.text;
+
+                const buttonsDiv = document.createElement('div');
+                buttonsDiv.className = 'update-buttons';
+
+                const availableStatuses = getAvailableStatuses(todo.status);
+                
+                for (let j = 0; j < availableStatuses.length; j++) {
+                    const newStatus = availableStatuses[j];
+                    const button = document.createElement('button');
+                    button.className = 'btn-' + newStatus;
+                    button.textContent = '→ ' + getStatusText(newStatus);
+                    button.onclick = function() {
+                        updateTodoStatus(todo.id, newStatus);
+                    };
+                    buttonsDiv.appendChild(button);
+                }
+                
+                if (todo.status === 'done') {
+                    const doneText = document.createElement('div');
+                    doneText.style.color = '#28a745';
+                    doneText.style.fontWeight = 'bold';
+                    doneText.textContent = '✓ Đã hoàn thành';
+                    buttonsDiv.appendChild(doneText);
+                }
+                todoDiv.appendChild(headerDiv);
+                todoDiv.appendChild(contentDiv);
+                todoDiv.appendChild(buttonsDiv);
+                todoList.appendChild(todoDiv);
+            }
+        }
+        function updateTodoStatus(todoId, newStatus) {
+            for (let i = 0; i < todos.length; i++) {
+                if (todos[i].id === todoId) {
+                    todos[i].status = newStatus;
+                    break;
+                }
+            }
+            displayTodos();
+        }
+        function getStatusText(status) {
+            if (status === 'news') return 'Mới';
+            if (status === 'progress') return 'Đang thực hiện';
+            if (status === 'done') return 'Hoàn thành';
+            return status;
+        }
+        function getAvailableStatuses(currentStatus) {
+            if (currentStatus === 'news') {
+                return ['progress'];
+            }
+            if (currentStatus === 'progress') {
+                return ['news', 'done'];
+            }
+            if (currentStatus === 'done') {
+                return [];
+            }
+            return [];
+        }
+        document.getElementById('todoInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addTodo();
+            }
+        });
+        displayTodos();
+    </script>
+</body>
+</html>
